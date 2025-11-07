@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: liuxing-postgres
+    environment:
+      POSTGRES_USER: liuxing
+      POSTGRES_PASSWORD: liuxing123
+      POSTGRES_DB: liuxing_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - liuxing-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: liuxing-backend
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://liuxing:liuxing123@postgres:5432/liuxing_db
+      JWT_SECRET: your-secret-key-change-in-production
+      QIANWEN_API_KEY: your-qianwen-api-key
+    depends_on:
+      - postgres
+    networks:
+      - liuxing-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: liuxing-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - liuxing-network
+
+volumes:
+  postgres_data:
+
+networks:
+  liuxing-network:
+    driver: bridge
+

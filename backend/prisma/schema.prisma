@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 咨询记录表
+model Consultation {
+  id          String   @id @default(uuid())
+  name        String
+  company     String?
+  phone       String
+  email       String
+  projectType String   // miniprogram | app | website | system
+  description String @db.Text
+  status      String   @default("pending") // pending | contacted | closed
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// 报价单表
+model Quote {
+  id            String   @id @default(uuid())
+  consultationId String? // 关联咨询记录
+  projectName   String
+  projectType   String   // miniprogram | app | website | system
+  version       String   // basic | standard | custom
+  features      String   @db.Text // 功能清单，JSON字符串存储
+  estimatedHours Int
+  estimatedCost Decimal @db.Decimal(10, 2)
+  deliveryDays  Int
+  status        String   @default("pending") // pending | approved | rejected
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// 案例表
+model Case {
+  id          String   @id @default(uuid())
+  title       String
+  category    String   // miniprogram | app | website | system
+  subtitle    String?
+  image       String
+  background  String @db.Text
+  techStack   String   @db.Text // 技术栈，JSON字符串存储
+  features    String   @db.Text // 功能清单，JSON字符串存储
+  results     Json?    // 成果，JSON格式
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isFeatured])
+}
+
+// 管理员表
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // bcrypt hashed
+  email     String   @unique
+  role      String   @default("admin") // admin | super_admin
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
